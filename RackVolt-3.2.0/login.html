@@ -1,0 +1,24 @@
+<!doctype html><html lang="@@LANG@@" dir="@@DIR@@">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RackVolt · Sign in | ورود</title><meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;position:relative;padding:48px 20px;background:#f5f6fa;color:#151e33;font:16px/1.6 system-ui,Tahoma,sans-serif}
+main{width:min(100%,405px);background:#fff;border:1px solid #dee2ed;padding:clamp(21px,5vw,35px);border-radius:20px;box-shadow:0 12px 50px #35436b0c}
+html[lang=en] [lang=fa],html[lang=fa] [lang=en]{display:none}
+header{display:flex;align-items:center;justify-content:space-between}
+a{color:#5346cc;text-decoration:none;font-size:11px;font-weight:400;position:absolute;bottom:4px;left:6px;display:grid;place-items:center;width:40px;height:40px;color:#56617b}a:hover,a:focus-visible{text-decoration:underline}b{font-size:1.44rem;letter-spacing:-.06em}b span{color:#5947e8}
+svg{vertical-align:middle;margin-right:9px}h1{font-size:1.5rem;margin:32px 0 12px}label{display:block;font-size:.91rem;font-weight:550;margin:18px 0 6px}
+input,button{display:block;width:100%;border:1px solid #cfd5e1;padding:11px 13px;font:inherit;border-radius:9px;outline-color:#5848e0}
+button{margin-top:24px;color:white;background:#5947e8;border:none;cursor:pointer;font-weight:600}button:hover{background:#4838cc}
+footer{margin-top:21px;color:#5f6c83;font-size:.82rem;text-align:center}p{font-size:.9rem;color:#aa2a43}p:empty{display:none}
+</style>
+<main><header><b dir="ltr"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#5947e8"/><path fill="#fff" d="M20 3 7 20h8l-1 11 13-18h-8Z"/></svg>Rack<span>Volt</span></b></header>
+<h1><span lang="en">Sign in to RackVolt</span><span lang="fa">ورود به شبیه‌ساز</span></h1>
+<form method="post" action="/login?lang=@@LANG@@@@VIEW@@">
+<label for="user"><span lang="en">Username</span><span lang="fa">نام کاربری</span></label>
+<input id="user" autocomplete="username" name="username" maxlength="80" dir="ltr" autofocus required autocapitalize="off">
+<label for="pass"><span lang="en">Password</span><span lang="fa">رمز عبور</span></label>
+<input id="pass" type="password" autocomplete="current-password" name="password" maxlength="512" dir="ltr" required>
+<p role="alert">@@MSG@@</p>
+<button><span lang="en">Sign in</span><span lang="fa">ورود</span></button>
+</form><footer dir="ltr">RackVolt v3.2.0 · <span lang="en">Private server</span><span lang="fa">سرور خصوصی</span></footer></main><a href="/?lang=@@OTHER@@@@VIEW@@" dir="ltr" hreflang="@@OTHER@@"><span lang="en" aria-label="Switch to Persian">fa</span><span lang="fa" aria-label="تغییر زبان به انگلیسی">en</span></a></html>
