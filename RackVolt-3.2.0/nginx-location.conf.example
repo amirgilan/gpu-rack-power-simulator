@@ -1,0 +1,10 @@
+# Include inside an existing private, access-restricted HTTPS server block.
+# Set RACKVOLT_ORIGIN to the identical hostname and scheme.
+# Route every asset through the authenticated WSGI application.
+location / {
+    client_max_body_size 16k;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_pass http://127.0.0.1:8765;
+    proxy_cache off;
+}

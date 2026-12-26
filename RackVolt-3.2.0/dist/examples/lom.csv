@@ -1,0 +1,9 @@
+type,description,quantity,unit_w
+GPU,Example accelerator,8,1000
+CPU,Processor,2,350
+RAM,Memory module,32,12
+NIC,Network card,8,75
+Storage,Drive,8,12
+Fan,Server fan,12,80
+Other,Board controllers and other loads,1,780
+PSU,DC output capacity per module,8,3200

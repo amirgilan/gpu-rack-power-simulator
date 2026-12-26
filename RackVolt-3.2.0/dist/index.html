@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>شبیه‌ساز برق سرور GPU | RackVolt</title>
+<link rel="icon" href="./mark.svg">
+<link rel="preload" href="./fonts/arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand" dir="ltr">Rack<span>Volt</span><img src="./mark.svg" alt="" width="37" height="37"></div>
+<nav aria-label="ناوبری">
+<button data-page="sim" class="active"><i data-i="activity"></i>شبیه‌ساز</button>
+<button data-page="compare"><i data-i="columns"></i>مقایسه سناریوها<span id="saveCount" hidden></span></button>
+<button data-page="docs"><i data-i="book"></i>مشخصات و منابع</button>
+</nav>
+<div class="tools"><!-- auth-slot --><span class="privacy" id="siteBadge" hidden><i data-i="lock"></i>خصوصی</span><button class="iconBtn" id="theme" title="حالت تیره" aria-label="حالت تیره"></button><button class="btn" id="export" aria-label="دریافت گزارش"><i data-i="download"></i><span>دریافت گزارش</span></button></div>
+</div></header>
+<main class="wrap">
+<section id="sim">
+<div class="pageHead"><div class="titleGroup"><h1>شبیه‌ساز برق <select id="platform" aria-label="انتخاب مدل GPU" dir="ltr" title="تغییر مدل و بار نمونه با حفظ تنظیمات برق">
+<option value="B200">HGX B200</option><option value="B300">HGX B300</option><option value="H200">HGX H200</option><option value="H100">HGX H100</option><option value="Hygon">Hygon DCU-4G</option><option value="custom">Custom GPU</option></select></h1><span class="tag" id="exampleTag"><i data-i="flask"></i>داده‌های نمونه</span></div>
+<div class="actions">
+<label class="preset"><i data-i="layers"></i><select aria-label="انتخاب پیکربندی نمونه" id="preset">
+<option value="rack10">DGX B200 · 2 × 10 kW · 1Φ</option><option value="dual">دو رک، چهار PDU</option><option value="single">یک رک، دو PDU</option><option value="weak">محدودیت مسیر B</option><option value="phase">عدم توازن فازها</option><option value="custom" disabled>پیکربندی سفارشی</option>
+</select></label>
+<button class="btn primary" id="save"><i data-i="save"></i>ذخیره سناریو</button>
+</div></div>
+<div class="workspace">
+<aside class="panel" id="settings" aria-label="تنظیمات شبیه‌سازی">
+<div class="heading settingsTitle"><h2><i data-i="settings"></i>تنظیمات سیستم</h2><button class="bare" id="reset"><i data-i="reset"></i>بازنشانی</button></div>
+<div id="fields"></div>
+</aside>
+<div id="results">
+<div id="invalid" role="alert" hidden></div>
+<div class="calculated">
+<div id="kpis" class="panel" aria-live="polite"></div>
+<section class="board" id="board">
+<div class="boardHead"><h2><i data-i="network"></i>نقشه اتصالات برق</h2>
+<div class="scenario" role="group" aria-label="شبیه‌سازی قطع برق">
+<button data-mode="normal"><span class="signal"></span>حالت عادی</button>
+<button data-mode="A"><i data-i="unplug"></i>قطع مسیر A</button>
+<button data-mode="B"><i data-i="unplug"></i>قطع مسیر B</button></div>
+<button class="expand iconBtn" id="expand" aria-label="بزرگ‌نمایی نقشه" title="بزرگ‌نمایی نقشه"><i data-i="expand"></i></button></div>
+<div class="canvas" id="canvas" dir="ltr"><div id="diagram"></div></div>
+<div class="boardFoot"><div class="legend"><span dir="ltr" class="feedA">Feed A</span><span dir="ltr" class="feedB">Feed B</span><span class="disconnected">قطع</span><span class="danger" id="badLegend" hidden>اضافه‌بار</span></div><span id="live"></span></div>
+</section>
+<div id="summary" aria-live="polite"></div>
+<section class="panel" id="rackView"></section><section class="panel" id="buildPanel"></section><section class="panel detailCard">
+<div class="heading monitor"><h2><i data-i="chart"></i>وضعیت توزیع بار</h2>
+<div class="viewToggle">
+<button data-view="pdu" class="active">بار <bdi>PDU</bdi></button>
+<button data-view="phase">جریان فازها</button>
+<button data-view="psu">بار <bdi>PSU</bdi></button>
+<button data-view="failure">افزونگی</button>
+</div></div>
+<div id="dataView"></div>
+</section>
+<div id="review"></div>
+</div>
+</div>
+</div>
+</section>
+<section id="compare" hidden></section>
+<section id="docs" hidden>
+<div class="pageHead"><h1>مشخصات و منابع</h1><button data-page="sim" class="btn">بازگشت به شبیه‌ساز</button></div>
+<section class="panel" id="manuals"></section>
+<div class="docgrid">
+<article id="maxGuide" class="panel prose wide"></article>
+<article class="panel prose"><h2><i data-i="book"></i>مشخصات تأییدشده در مستندات سازنده</h2>
+<h3 dir="ltr">NVIDIA HGX B200 · Platform</h3>
+<p data-english="The HGX B200 baseboard has eight Blackwell SXM GPUs. NVIDIA specifies up to 1 kW per GPU in the reference architecture. The resulting 8 kW covers only GPUs. Include CPUs, memory, network, cooling and conversion losses for total server AC input. This model does not apply DGX B200 ratings to HGX servers.">برد <bdi>HGX B200</bdi> هشت پردازندهٔ <bdi>Blackwell SXM</bdi> دارد. طبق معماری مرجع انویدیا، توان قابل تنظیم هر پردازنده حداکثر ۱ کیلووات است. حاصل جمع ۸ کیلووات فقط به پردازنده‌های گرافیکی مربوط است. برای مصرف ورودی کل سرور باید بار پردازنده‌های مرکزی، حافظه، شبکه، خنک‌کاری و تلفات تبدیل را نیز حساب کرد. مشخصات برق <bdi>DGX B200</bdi> به این مدل تعمیم داده نشده است.</p>
+<a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory-h100-h200-b200/components" target="_blank" rel="noreferrer" dir="ltr">NVIDIA · HGX AI Factory, 8-GPU Baseboard</a>
+<a href="https://www.nvidia.com/en-us/data-center/hgx/" target="_blank" rel="noreferrer" dir="ltr">NVIDIA · HGX Platform Specifications</a>
+<h3 dir="ltr">Lenovo ThinkSystem SR680a V3 · B200</h3>
+<p data-english="This is one chassis implementation. Lenovo LP2247 lists eight identical 3,200 W PSUs, N+N redundancy and nominal 200–240 VAC input at 50/60 Hz. It lists 16 A C19–C20 cable options. Table 33 shows a 16 A maximum at 200 VAC for part 4P57A88623. PSU ratings describe capacity, not the actual server load.">این شاسی یک نمونهٔ مشخص از پیاده‌سازی پلتفرم است. راهنمای <bdi>LP2247</bdi> هشت منبع یکسان ۳۲۰۰ واتی با افزونگی <bdi>N+N</bdi>، ورودی اسمی <bdi>200–240 VAC</bdi> در <bdi>50/60 Hz</bdi> و کابل‌های نمونهٔ <bdi>C19–C20</bdi> با جریان ۱۶ آمپر را فهرست می‌کند. جدول ۳۳ برای قطعهٔ <bdi>4P57A88623</bdi> در <bdi>200 VAC</bdi> حداکثر ۱۶ آمپر را نشان می‌دهد. توان نامی منابع با مصرف سرور تفاوت دارد.</p>
+<p data-english="For N+N, Lenovo specifies feed A for PSUs 1, 3, 5, 7 and B for 2, 4, 6, 8. Check physical bay positions on the exact server. The diagram shows logical connections.">طبق راهنمای نصب این شاسی، در حالت <bdi>N+N</bdi>، ورودی‌های فرد <bdi>1, 3, 5, 7</bdi> به مسیر <bdi>A</bdi> و ورودی‌های زوج <bdi>2, 4, 6, 8</bdi> به مسیر <bdi>B</bdi> وصل می‌شوند. محل فیزیکی ورودی‌ها را روی شاسی واقعی بررسی کنید. نقشهٔ این ابزار اتصالات منطقی را نشان می‌دهد.</p>
+<a href="https://lenovopress.lenovo.com/lp2247-thinksystem-sr680a-v3-with-b200" target="_blank" rel="noreferrer" dir="ltr">Lenovo Press · LP2247, Tables 21, 22, 33</a>
+<a href="https://pubs.lenovo.com/sr680a-v3-7dm9/install_the_chassis_to_rail" target="_blank" rel="noreferrer" dir="ltr">Lenovo Docs · Rack-level AC line feeds</a>
+<h3 dir="ltr">HGX B300 · Lenovo ThinkSystem SR680a V4</h3>
+<p data-english="NVIDIA specifies eight B300 SXM GPUs. Lenovo lists a thermal design power of 1,100 W each in this example. According to the power supply section in LP2264, six or eight 3,200 W units provide N+1 only. N+N on AC requires eight 3,800 W units above 249 V and up to 277 V. A field upgrade between the two power architectures is unsupported.">انویدیا هشت پردازندهٔ <bdi>B300 SXM</bdi> را روی برد معرفی می‌کند. در نمونهٔ لنوو، توان طراحی حرارتی هر پردازنده ۱۱۰۰ وات است. طبق بخش <bdi>Power supplies</bdi> راهنمای <bdi>LP2264</bdi>، شش یا هشت منبع ۳۲۰۰ واتی فقط از <bdi>N+1</bdi> پشتیبانی می‌کنند. در ورودی متناوب، پشتیبانی <bdi>N+N</bdi> به هشت منبع ۳۸۰۰ واتی و ولتاژ بالاتر از ۲۴۹ تا ۲۷۷ ولت وابسته است. تبدیل شاسی ۳۲۰۰ به ۳۸۰۰ وات در محل پشتیبانی نمی‌شود.</p>
+<p data-english="For the B300 example with six or eight PSUs, the simulator applies the following Lenovo output and input current limits at the listed voltages. A lower user cord limit takes precedence. There is no interpolation between these points. Obtain the actual limits at other voltages from the manufacturer.">در حالت <bdi>B300</bdi> با شش یا هشت منبع، مدل در نقاط زیر حد جریان و توان را از مشخصات لنوو اعمال می‌کند. حد کمترِ ورودی تنظیم‌شده اولویت دارد. میان نقاط جدول درون‌یابی نمی‌شود. در سایر ولتاژها حدود واقعی را از سازنده بگیرید.</p>
+<div class="formula" dir="ltr">3200 W AC · CBAF<br>200 V → 2700 W / 15 A<br>230 V → 3200 W / 15.3 A<br>240 V → 3200 W / 14.5 A<br><br>3800 W HVAC · CBAE<br>200 V → 2900 W / 16 A<br>230 V → 3200 W / 15.3 A<br>277 V → 3800 W / 14.4 A</div>
+<a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components" target="_blank" rel="noreferrer" dir="ltr">NVIDIA · HGX B300 Baseboard</a>
+<a href="https://lenovopress.lenovo.com/lp2264-thinksystem-sr680a-v4-server" target="_blank" rel="noreferrer" dir="ltr">Lenovo · LP2264, Tables 10, 24 &amp; Electrical Specifications</a>
+<h3 dir="ltr">HGX H100 / H200 · SXM</h3>
+<p data-english="NVIDIA lists configurable thermal design power up to 700 W and four- or eight-GPU configurations for both SXM options. PSU arrangement and whole-server AC demand here are assumptions.">برای هر دو مدل، انویدیا توان طراحی حرارتی قابل‌تنظیم تا ۷۰۰ وات و گزینه‌های چهار یا هشت پردازنده را معرفی کرده است. ظرفیت و آرایش منابع و بار کل در این نمونه‌ها فرضی‌اند.</p>
+<a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noreferrer" dir="ltr">NVIDIA · H100 SXM</a>
+<a href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noreferrer" dir="ltr">NVIDIA · H200 SXM</a>
+<h3 dir="ltr">Supermicro SYS-822GS-NBRT</h3>
+<p data-english="For another HGX B200 implementation, Supermicro specifies six 6,600 W PSUs in a 3+3 layout. Its input table lists 6,500 W at 230–238.9 V and 6,600 W at 239–240 V. Enter the applicable rating manually. The simulator models one cord per PSU and cannot replicate multi-input modules by changing the power rating alone.">در نمونه‌ای دیگر با همین پلتفرم، سوپرمیکرو شش منبع ۶۶۰۰ واتی با آرایش <bdi>3+3</bdi> معرفی می‌کند. جدول ورودی همین مدل برای بازهٔ <bdi>230–238.9 V</bdi> مقدار <bdi>6500 W</bdi> و برای <bdi>239–240 V</bdi> مقدار <bdi>6600 W</bdi> را ذکر می‌کند. شبیه‌ساز این منحنی را خودکار اعمال نمی‌کند. مقدار مجاز را متناسب با مدل و ولتاژ وارد کنید. مدل فعلی برای هر منبع فقط یک ورودی مستقل در نظر می‌گیرد. توپولوژی چندورودی را با تغییر تعداد یا توان منابع نمی‌توان بازسازی کرد.</p>
+<a href="https://www.supermicro.com/en/products/system/gpu/8u/sys-822gs-nbrt" target="_blank" rel="noreferrer" dir="ltr">Supermicro · Server Specifications</a>
+</article>
+<article class="panel prose"><h2><i data-i="settings"></i>فرض‌های شبیه‌سازی و روش محاسبه</h2>
+<p data-english="Changing GPU model resets the sample AC demand and component assumptions while retaining the power configuration. The whole-server examples for B200, B300, H200 and H100 are 12, 14, 10 and 9.5 kW respectively. These are illustrative values, not manufacturer ratings.">انتخاب مدل پردازنده، بار کل نمونه و ورودی‌های برآورد را تغییر می‌دهد. تنظیمات رک و منابع ثابت می‌مانند تا بتوانید اثر تغییر مدل را روی همان مدار بسنجید. بارهای نمونه برای <bdi>B200 / B300 / H200 / H100</bdi> به ترتیب <bdi>12 / 14 / 10 / 9.5 kW</bdi> هستند. این اعداد مشخصات سازنده نیستند.</p>
+<p data-english="Power estimate adds GPU demand and the other DC loads, then divides by PSU efficiency. “Use this estimate” copies the result once. Reapply after changing the assumptions. A thermal design rating alone cannot establish the maximum AC input of the server.">در بخش «برآورد توان»، توان پردازنده‌ها را با بار مستقیم سایر قطعات جمع و حاصل را بر بازده تقسیم کنید. برای انتقال نتیجه به توان کل روی «اعمال برآورد» بزنید. این عمل یک‌باره است. پس از تغییر فرض‌ها، دوباره آن را اعمال کنید. توان طراحی حرارتی جایگزین اندازه‌گیری یا حداکثر مصرف کل شاسی نیست.</p>
+<div class="formula" dir="ltr">AC kW ≈ (GPU count × W/GPU + other DC W) / (1000 × η)</div>
+<p data-english="The initial scenario assumes one 12 kW AC server in rack 1, 230 V line to neutral, a power factor of 0.98 and 96% efficiency. PDU and feed limits are examples. Use the lowest continuous limit of the cord, inlet and outlet. Deduct existing loads and apply applicable derating before entering available limits.">در نمونهٔ اولیه، یک سرور با تقاضای فرضی <bdi>12 kW AC</bdi> در رک اول قرار دارد. ولتاژ <bdi>230 V</bdi>، ضریب توان <bdi>0.98</bdi>، بازده <bdi>96%</bdi>، ظرفیت توزیع و حدود جریان مقادیر نمونه‌اند. حد جریان ورودی را برابر کمترین حد مجاز کابل، پریز و ورودی منبع تنظیم کنید. همهٔ حدود باید ظرفیت مجاز پیوستهٔ در دسترس پس از کسر بارهای دیگر و اعمال ضرایب لازم باشند.</p>
+<p data-english="Active PSUs share the load equally and transfer is assumed instantaneous. Each cord uses a single line-to-neutral outlet. For three-phase wye distribution enter line-to-neutral voltage. Line-to-line, delta and multiple inputs per PSU are outside the model.">بار ورودی بین تمام منابع متصل به مسیرهای سالم به تساوی تقسیم می‌شود. در قطع یک مسیر، انتقال بار آنی فرض شده است. هر کابل از یک خروجی فاز به نول تغذیه می‌شود. در توزیع سه‌فاز ستاره، ولتاژ واردشده ولتاژ فاز به نول است. اتصال فاز به فاز، مثلث و ورودی چندشاخه مدل نمی‌شود.</p>
+<div class="formula" dir="ltr">P<sub>cord</sub> = P<sub>target</sub> / N<sub>live</sub><br>I<sub>cord</sub> = 1000 × P<sub>cord</sub> / (V<sub>LN</sub> × PF)<br>P<sub>DC</sub> = 1000 × P<sub>cord</sub> × η<br>I<sub>phase</sub> = Σ I<sub>cord, phase</sub></div>
+<p data-english="Input is in kW, DC output per PSU is in W and efficiency is a fraction. Each constraint gives a maximum per active cord. For example, the load per cord is limited by phase capacity divided by active cords sharing that phase. The minimum of all limits multiplied by the active cord count gives usable capacity.">در این رابطه توان ورودی بر حسب کیلووات، توان خروجی هر منبع بر حسب وات و بازده به صورت کسری است. برای هر حد، سقف مجاز بار یک کابل محاسبه می‌شود. مثلاً سقف ناشی از یک فاز برابر توان مجاز آن فاز تقسیم بر تعداد کابل‌های فعال روی آن است. کمترین سقف بین همهٔ محدودیت‌ها ضرب در تعداد ورودی‌های فعال، ظرفیت مؤثر کل را می‌دهد.</p>
+<div class="formula" dir="ltr">Headroom = Capacity − Target<br>Utilization = Target / Capacity × 100%</div>
+<p data-english="With no live input, capacity is zero and utilization is undefined. Values show the demand needed to meet the target. Under overload, the actual equipment may draw less or shut down. Comparisons use unrounded numbers.">اگر ورودی فعالی نماند، ظرفیت صفر و درصد استفاده تعریف‌نشده است. اعداد نمایش‌داده‌شده بار لازم برای تحقق هدف‌اند. هنگام اضافه‌بار ممکن است توان واقعی کمتر باشد یا تجهیز خاموش شود. مقایسه‌ها پیش از گرد کردن انجام می‌شوند.</p>
+<p data-english="With redundancy required, the normal load and the targets during each separate feed outage must all fit. A reduced target applies only during outages. This simulation sends no power control commands.">در حالت افزونه، پذیرش عددی مستلزم تأمین بار عادی و هدف تعیین‌شده در هر دو قطع مستقل است. با غیرفعال کردن بار کامل، هدف کاهش‌یافته فقط به حالت قطع اعمال می‌شود. هیچ فرمانی برای کاهش بار ارسال نمی‌شود.</p>
+</article>
+<article class="panel prose wide"><h2><i data-i="alert"></i>پیش از نصب، تأیید مهندسی لازم است</h2>
+<p data-english="Confirm sustained and peak demand, supported PSU combinations, firmware behavior, efficiency and derating at actual voltage and temperature. Check feed independence, upstream and UPS capacity, simultaneous loads, phase balance, neutral current, harmonics, inrush, branch protection, voltage drop, grounding and local requirements separately. Also check cross-rack routing, cooling, clearances and floor loading.">با سازنده و مهندس برق، توان پیک و پایدار شاسی دقیق، اعتبار آرایش منابع، رفتار میان‌افزار، بازده و افت توان در ولتاژ و دمای محل را بررسی کنید. استقلال واقعی دو مسیر، ظرفیت بالادست و <bdi>UPS</bdi>، بارهای هم‌زمان، توازن فاز، نول و هارمونیک‌ها، جریان هجومی، حفاظت شاخه‌ها، افت ولتاژ، ارت و الزامات محلی خارج از این مدل هستند. مسیر بین رک‌ها، خنک‌کاری، فضای نصب و توان تحمل وزن هم باید جداگانه تأیید شوند.</p>
+<p data-english="All calculations and imports run in the browser. RackVolt reads no live devices. Saved scenarios remain in this browser on this site.">همهٔ محاسبات در مرورگر انجام می‌شوند. هیچ داده‌ای از تجهیزات واقعی خوانده نمی‌شود. سناریوهای ذخیره‌شده فقط در همین مرورگر می‌مانند.</p></article>
+</div>
+</section>
+<footer><button id="locale" lang="en" dir="ltr">en</button><span><i data-i="shield"></i>شبیه‌سازی محلی</span><bdi dir="ltr" class="version">RackVolt v3.2.0</bdi><button class="bare" data-page="docs">روش محاسبه و محدودیت‌ها</button></footer>
+</main>
+<dialog id="buildDialog"></dialog><dialog id="importDialog" aria-labelledby="importTitle"></dialog>
+<dialog id="saveDialog"><form id="saveForm"><div class="heading"><h2><i data-i="save"></i>ذخیره سناریو</h2><button class="iconBtn" type="button" data-close="saveDialog" aria-label="بستن"><i data-i="close"></i></button></div>
+<label>نام سناریو<input maxlength="60" required id="scenarioName" autocomplete="off" dir="auto"></label>
+<p data-english="Your settings and selected feed state stay in this browser.">تنظیمات و حالت انتخابی فقط در همین مرورگر ذخیره می‌شوند.</p>
+<button class="btn primary">ذخیره برای مقایسه</button></form></dialog>
+<dialog id="reportDialog"><div class="heading"><h2><i data-i="download"></i>دریافت گزارش</h2><button class="iconBtn" data-close="reportDialog" aria-label="بستن"><i data-i="close"></i></button></div>
+<p data-english="Includes the current configuration, all three feed states, power constraints and cable assignments.">گزارش پیکربندی جاری، هر سه حالت برق، محدودیت‌ها و جدول اتصالات را در بر می‌گیرد.</p>
+<div class="reportBtns"><button id="print" class="btn primary">چاپ / ذخیره PDF</button><button id="csv" class="btn">جدول محاسبات CSV</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="report"></div>
+<noscript>برای اجرای شبیه‌ساز، جاوااسکریپت را فعال کنید. / Enable JavaScript to use the simulator.</noscript>
+</body></html>

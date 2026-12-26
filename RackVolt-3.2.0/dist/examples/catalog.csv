@@ -1,0 +1,3 @@
+model,platform,max_ac_w,psu_count,psu_w,voltage_v,source
+Example GPU server A,B200,12500,8,3200,230,Illustration only
+Example GPU server B,B300,14000,8,3200,230,Illustration only
