@@ -1,18 +1,35 @@
-# RackVolt
+<p align="center">
+  <img src="docs/branding/gpu-rack-power-logo.png" width="112" height="112" alt="GPU Rack Power Simulator logo">
+</p>
+<h1 align="center">GPU Rack Power Simulator</h1>
+<p align="center">Plan GPU server power across racks and simulate A/B feed failures.</p>
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#documentation">Documentation</a>
+</p>
 
-RackVolt is a self-hosted power planning simulator for GPU servers. It was built with OpenAI Codex for a data center engineering need: compare rack power layouts and see what happens when either A or B loses power before choosing a chassis or wiring the rack.
+## Simulator preview
+
+[![English simulator interface showing a 14.3 kW NVIDIA DGX B200, four PDUs, and six PSUs](docs/screenshots/dgx-b200-simulator.webp)](docs/screenshots/dgx-b200-simulator.webp)
+
+*Illustrative NVIDIA DGX B200 scenario with two racks and four PDUs. The diagram traces each PSU to its power source. Use **Lose A** or **Lose B** to inspect the surviving path.*
 
 ## Why we built it
 
-A rack can have enough nominal PDU capacity and still fail a full-load failover. A surviving feed may power too few PSUs, or two of those PSUs may share a PDU or phase that cannot carry the resulting load. RackVolt evaluates these limits together and shows the wiring and limiting component for each scenario.
+When one feed drops, a GPU server can lose full-load operation even if the surviving PDUs have enough combined nameplate capacity. The remaining PSU count, the wiring to each PDU, and individual phase limits can each constrain the load. Built with OpenAI Codex for data center engineering, this simulator makes those constraints visible before chassis selection and rack installation.
 
-![RackVolt with an illustrative DGX B200, two racks, four PDUs and six PSUs](docs/screenshots/dgx-b200-simulator.webp)
+## Features
 
-*Example configuration at 14.3 kW in normal operation. Select Lose A or Lose B to evaluate a full feed outage.*
+- Model HGX B200, B300, and other GPU servers using manufacturer profiles or custom chassis and power inputs.
+- Configure AC demand, PSU count and rating, voltage, power factor, and the full-load failover requirement.
+- Define single- or three-phase rack and PDU layouts. Map each PSU to its PDU and phase.
+- Compare normal operation with A or B feed loss. Inspect remaining capacity, utilization, and overloads in the wiring diagram and scenario results.
+- Save scenarios in the browser and export a report or CSV for review.
 
-## Run locally
+## Quick start
 
-Use Python 3.10 or later with OpenSSL scrypt support. No Python packages are required for local use. From the repository root:
+Install Python 3.10 or later with OpenSSL scrypt support. From the repository root, run:
 
 ```bash
 cd RackVolt-3.2.0
@@ -20,26 +37,26 @@ python3 serve.py --change-password
 python3 serve.py
 ```
 
-Create a local username and a unique password of at least 12 characters when prompted. Open [RackVolt in English](http://127.0.0.1:8765/?lang=en). Stop the process with Ctrl+C. Use `--port 8875` if port 8765 is occupied.
+Create a local username and a unique password of at least 12 characters when prompted. Open [the simulator in Chrome](http://127.0.0.1:8765/?lang=en). Stop it with Ctrl+C, or use `python3 serve.py --port 8875` when port 8765 is occupied.
 
 ## How it works
 
-1. Select a GPU family and a server chassis. Review the PSU count, output rating and demand source against the vendor documentation.
-2. Enter AC demand, voltage, power factor and rack/PDU limits. Assign each PSU to a feed and PDU, with phase allocation where applicable.
-3. Compare **Normal**, **Lose A** and **Lose B**. Check usable capacity, margin, overloads and whether the required load can continue.
-4. Save the scenario locally in your browser. Use the simulator's report or CSV export when sharing a result.
+1. **Set the server demand.** Choose a chassis and review its AC demand source and PSU ratings. Enter a catalog or configuration-specific value when available.
+2. **Map the wiring.** Enter rack and PDU limits, then assign each PSU to a feed, PDU, and phase where applicable.
+3. **Run both outage cases.** Compare the required load with the surviving capacity and inspect any constrained PSU, PDU, or phase.
 
-Use engineering review and vendor confirmation before approving an installation. RackVolt uses a steady-state calculation with equal load sharing among active PSUs. Manufacturer restrictions and assumptions affect the results.
+For example, two 10 kW PDUs on a surviving feed offer 20 kW of nominal capacity. At 18.6 kW, the pair has 1.4 kW of nominal headroom before considering PSU limits, load distribution, or upstream constraints. Check both outage directions and confirm the OEM-supported power arrangement before approving the installation.
 
-## Project layout
+The steady-state model assumes equal load sharing among active PSUs. The [model documentation](docs/MODEL.md) explains the assumptions and identifies where engineering validation is needed.
 
-| Path | Purpose |
+## Documentation
+
+| Location | Contents |
 | --- | --- |
-| [RackVolt-3.2.0/](RackVolt-3.2.0/) | Versioned Python application, browser UI and example inputs |
-| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Local operation, private HTTPS hosting and deployment checks |
-| [docs/MODEL.md](docs/MODEL.md) | Inputs, failover calculation and limitations |
-| [docs/screenshots/](docs/screenshots/) | Screenshot from an illustrative scenario |
-| [CHANGELOG.md](CHANGELOG.md) | Repository documentation and release history |
-| [SECURITY.md](SECURITY.md) | Authentication, secrets and reporting |
+| [Application](RackVolt-3.2.0/) | v3.2.0 Python server, browser UI, and example inputs |
+| [Operations](docs/OPERATIONS.md) | Local setup, private HTTPS hosting, and deployment checks |
+| [Power model](docs/MODEL.md) | Calculation inputs, assumptions, and failover limits |
+| [Security](SECURITY.md) | Authentication, credential handling, and reporting |
+| [Changelog](CHANGELOG.md) | Release baseline and repository changes |
 
-The repository documents the v3.2.0 source baseline. The Linux service mounted at `/rack/` has separately applied subpath and English-only changes. Review those changes before replacing the deployed files with a repository checkout.
+The repository contains the v3.2.0 source baseline. The separate Linux deployment under `/rack/` has its own subpath and English-only changes. See the operations guide before updating an existing deployment.
